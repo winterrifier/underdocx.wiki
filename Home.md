@@ -4,7 +4,6 @@ Underdocx is an extendable open source framework. It can be use to load document
 
 Underdocx is under development. Here is a plan which feature will be probably released in future versions
 
-| Version       | Feature       | Example       |
+| Feature       | Example       | Availability  |
 | ------------- | ------------- | ------------- |
-| Content Cell  | Content Cell  | Content Cell  |
-| Content Cell  | Content Cell  | Content Cell  |
+| Find in Replace Text by RegEx | Hello ${name} | 0.1.0  |
