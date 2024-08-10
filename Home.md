@@ -6,11 +6,11 @@ Development of underdocx hast just started. Here is a plan which feature will be
 
 | Feature       | Example       | Availability  |
 | ------------- | ------------- | ------------- |
-| Find/Replace Text by RegEx     | Hello ${name}                                       | 0.1.0  |
-| Create PDF                     | - no textual representation -                       | 0.1.0  |
-| Replace image by other         | - no textual representation -                       | 0.2.0  |
+| Find/Replace Text by RegEx     | `Hello ${name}`                                       | 0.1.0  |
+| Create PDF                     | _- no textual representation -_                       | 0.1.0  |
+| Replace image by other         | _- no textual representation - _                      | 0.2.0  |
 | Parameterized placeholders     | ${CurrentDate format:"DDMMYYYY"}                    | 0.3.0  |
-| Hierarchical Data-Model access | - no textual representation -                       | 0.4.0  |
+| Hierarchical Data-Model access | _- no textual representation -_                       | 0.4.0  |
 | Add custom command handlers    | ${MyCustomPlaceholder @value="anyData"}             | 0.4.0  |
 | Loop document parts            | ${Loop @value="persons"} ... {$EndLoop}             | 0.4.0  |
 | Data-Model Text Output         | ${String @value="name"}                             | 0.4.0  |
