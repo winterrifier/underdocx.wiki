@@ -1,12 +1,12 @@
 # Welcome to Underdocs Wiki
 
-Underdocx is an extendable open source framework. It can be use to load document-templates that may contain different types of placeholders. These placeholders can be found and replaced by custom texts, images, tables and other documents. Also documents can be converted to PDF if LibreOffice has been installed.
+Underdocx is an extendable open source framework to manipulate ODT Documents (LibreOffice / OpenOffice). It uses different types of placeholders that can be found and replaced by custom texts, images, tables and other documents. Also documents can be converted to PDF if LibreOffice has been installed.
 
-Development of underdocx hast just started. Here is a plan which feature will be probably released in future versions. This plan or syntax might change
+Development of underdocx hast just started. Here is a plan which feature will be probably released in future versions. This plan or syntax might change during development.
 
 | Feature       | Example       | Availability  |
 | ------------- | ------------- | ------------- |
-| Find in Replace Text by RegEx  | Hello ${name}                                       | 0.1.0  |
+| Find/Replace Text by RegEx     | Hello ${name}                                       | 0.1.0  |
 | Create PDF                     | - no textual representation -                       | 0.1.0  |
 | Replace image by other         | - no textual representation -                       | 0.2.0  |
 | Parameterized placeholders     | ${CurrentDate format:"DDMMYYYY"}                    | 0.3.0  |
