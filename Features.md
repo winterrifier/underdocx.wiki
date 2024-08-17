@@ -1,10 +1,15 @@
 # Replace simple variables with Text
 
-`OdtContainer doc = new OdtContainer(is);
+```
+OdtContainer doc = new OdtContainer(is); // is = InputStream of ODT file
 DefaultODTEngine engine = new DefaultODTEngine(doc);
 engine.registerSimpleDollarReplacement("name",System.getProperty("user.name"));
 engine.registerSimpleDollarReplacement("date",String.valueOf(new Date()));
 engine.run();
-doc.save(os);`
+doc.save(os); // pos = OutputStream for ODT file
+```
 
 # Create PDF
+```
+doc.writePDF(pos); // pos = OutputStream for PDF file
+```
