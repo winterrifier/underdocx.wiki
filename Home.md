@@ -5,7 +5,7 @@ Underdocx is an extendable open source framework to manipulate ODT Documents (Li
 Development of underdocx hast just started. Here is a plan which feature will be probably released in future versions. This plan or syntax might change during development.
 
 | Feature       | Example       | PLanned for version  | Availability |
-| ------------- | ------------- | ------------- |
+| ------------- | ------------- | ------------- | ------------- |
 | Find/Replace Text by RegEx     | `Hello ${name}`                                       | 0.1.0  | available |
 | Create PDF                     | _- no textual representation -_                       | 0.1.0  | available |
 | Replace image by other         | _- no textual representation -_                       | 0.2.0  | |
