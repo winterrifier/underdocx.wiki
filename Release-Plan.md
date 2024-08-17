@@ -2,7 +2,7 @@ Here is a plan which feature is already available or will be probably released i
 
 | Feature       | Example       | PLanned for version  | Availability |
 | ------------- | ------------- | ------------- | ------------- |
-| Find/Replace Text by RegEx     | `Hello ${name}`                                       | 0.1.0  | available |
+| Find/Replace Text by RegEx     | `Hello $name`                                         | 0.1.0  | available |
 | Create PDF                     | _- no textual representation -_                       | 0.1.0  | available |
 | Replace image by other         | _- no textual representation -_                       | 0.2.0  | |
 | Parameterized placeholders     | `${CurrentDate format:"DDMMYYYY"}`                    | 0.3.0  | |
