@@ -9,6 +9,16 @@ engine.run();
 doc.save(os); // pos = OutputStream for ODT file
 ```
 
+# Replace existing images with others 
+
+```
+OdtContainer doc = new OdtContainer(is); // is = InputStream of ODT file
+DefaultODTEngine engine = new DefaultODTEngine(doc);
+engine.registerSimpleDollarImageReplacement("image", imageURL, true); // Image name must be "$name"
+engine.run();
+doc.save(os); // pos = OutputStream for ODT file
+```
+
 # Create PDF
 ```
 doc.writePDF(pos); // pos = OutputStream for PDF file
