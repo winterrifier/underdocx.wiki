@@ -21,5 +21,6 @@ doc.save(os); // pos = OutputStream for ODT file
 
 # Create PDF
 ```
+OdtContainer doc = new OdtContainer(is); // is = InputStream of ODT file
 doc.writePDF(pos); // pos = OutputStream for PDF file
 ```
