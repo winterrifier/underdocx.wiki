@@ -19,6 +19,12 @@ engine.run();
 doc.save(os); // pos = OutputStream for ODT file
 ```
 
+# Create PDF
+```
+OdtContainer doc = new OdtContainer(is); // is = InputStream of ODT file
+doc.writePDF(pos); // pos = OutputStream for PDF file
+```
+
 # Register custom commands
 
 ```
@@ -34,10 +40,4 @@ engine.registerParametersCommandHandler(
        return CommandHandler.CommandHandlerResult.IGNORED;
 });
 engine.run();
-```
-
-# Create PDF
-```
-OdtContainer doc = new OdtContainer(is); // is = InputStream of ODT file
-doc.writePDF(pos); // pos = OutputStream for PDF file
 ```
