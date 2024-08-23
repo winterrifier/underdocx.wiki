@@ -33,8 +33,8 @@ doc.writePDF(pos); // pos = OutputStream for PDF file
 # Register custom commands
 You can register your own CommandHandlers to add custom functionality to underdocx. 
 The data of complex placeholders is parsed and provided to
-your implementation. This example replaces the "key"-placeholder by the text
-defined in attribute "att1". Placeholders with other keys will be ignored.
+your implementation. This example replaces the "key"-placeholder with "Test".
+Placeholders with other keys will be ignored.
 
 ```
 OdtContainer doc = new OdtContainer("ABC ${Key att1:\"value1\"} XYZ");
