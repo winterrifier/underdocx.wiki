@@ -5,7 +5,7 @@ Here is a plan which feature is already available or will be probably released i
 | Find/Replace Text by RegEx     | `Hello $name`                                         | 0.1.0  | available |
 | Create PDF                     | _- no textual representation -_                       | 0.1.0  | available |
 | Replace image by other         | _- no textual representation -_                       | 0.2.0  | available |
-| Parameterized placeholders     | `${CurrentDate format:"DDMMYYYY"}`                    | 0.3.0  | |
+| Parameterized placeholders     | `${CurrentDate format:"dd-mm-yyyy"}`                  | 0.3.0  | available |
 | Hierarchical Data-Model access | _- no textual representation -_                       | 0.4.0  | |
 | Add custom command handlers    | `${MyCustomPlaceholder @value="anyData"}`             | 0.4.0  | |
 | Loop document parts            | `${Loop @value="persons"} ... {$EndLoop}`             | 0.4.0  | |
