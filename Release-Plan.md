@@ -7,7 +7,7 @@ Here is a plan which feature is already available or will be probably released i
 | Replace image by other         | _- no textual representation -_                       | 0.2.0  | available |
 | Parameterized placeholders     | `${CurrentDate format:"dd-mm-yyyy"}`                  | 0.3.0  | available |
 | Hierarchical Data-Model access | _- no textual representation -_                       | 0.4.0  | |
-| Add custom command handlers    | `${MyCustomPlaceholder @value="anyData"}`             | 0.4.0  | |
+| Add custom command handlers    | `${MyCustomPlaceholder @value="anyData"}`             | 0.4.0  | partial   |
 | Loop document parts            | `${Loop @value="persons"} ... {$EndLoop}`             | 0.4.0  | |
 | Data-Model Text Output         | `${String @value="name"}`                             | 0.4.0  | |
 | Navigate in Data-Model         | `${Model visit:"entries[2]"}`                         | 0.4.0  | |
