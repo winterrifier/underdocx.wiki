@@ -287,23 +287,23 @@ converts it into a ReflectionModelNode. This node is now declared as model data.
 The Additional "resolver" provides value 42 when property "x"
 is requested by an placeholder. "x" is not part of the reflected classes.
 ## Predefines Commands
-### ${String}-Command
+### $&#x7B;String&#x7D;-Command
 #### onNull, onEmpty
-#### ${$...}-Command
-#### ${@...}-Command
-### ${For}-Command
+#### $&#x7B;$...&#x7D;-Command
+#### $&#x7B;@...&#x7D;-Command
+### $&#x7B;For&#x7D;-Command
 #### Loops over model, variables or values
 #### Loop of Paragraphs
 #### Loop of Tablerows
 #### Loop of ListItems
-### ${If}-Command
-### ${Import}-Command
-### ${Export}-Command
-### ${Image}-Command
-### ${Date}-Command
-### ${PageStyle}-Command
-### ${Model}-Command
-### ${Push}-Command
+### $&#x7B;If&#x7D;-Command
+### $&#x7B;Import&#x7D;-Command
+### $&#x7B;Export&#x7D;-Command
+### $&#x7B;Image&#x7D;-Command
+### $&#x7B;Date&#x7D;-Command
+### $&#x7B;PageStyle&#x7D;-Command
+### $&#x7B;Model&#x7D;-Command
+### $&#x7B;Push&#x7D;-Command
 ## Custom Extensions
 ### Custom Placeholders
 ### Custom Handlers
