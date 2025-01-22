@@ -85,15 +85,15 @@ placeholders for other images. Also Underdocx can be extended to define custom p
 
 ### Model, Variables and Values
 There are three ways how templates can address data that shall be used.
-- **Values** are directly provided as placeholder attributes that do
-- not use prefixes characters like '@' and '$'.
+- **Values** are directly provided as placeholder attributes that do 
+not use prefixes characters like '@' and '$'.
 - **Variables** are stored values, added though the engine API
 but also dynamically created during template processing
 The Attribute-Prefix '$' is associated with variables, which means the attribute refers to a variable
 - The **Model**-tree defines a static data structure the engine can walk through.
 This data type is optional. 
 The Attribute-Prefix '@' is associated with the model, which means the attribute
-points to a node of the model-data-tree 
+points to a node of the model-data-tree
 #### Values
 Values are placeholder attribute values that are directly defined and used by the placeholder itself, for 
 example this document content:
@@ -124,19 +124,25 @@ Example: 19.01.2024
 ```
 #### Model
 The model is a static hierarchical data structure the template engine can navigate through during
-template processing. Existing tree nodes won't usually change their value.
-Also there will be only one model tree root node that represents the complete data structure.
-For example this document:
+template processing. It has one unnamed root node, therefore it is not possible to register
+multiple models. Existing tree nodes won't usually change their value.
+The Template Engine always has a current position within the model tree that may
+change during template processing (for example in for-loops). References to
+model nodes are always relatively to the engines current model tree position.
+The usage of models is optional, you might also use variables.
+This example shows how to register a model and how to address a node:
 ```
 Example: ${Date @value:"persons[1].birthday"}
 ```
 and this code snipped:
 ```java
 ModelNode model = new MapModelNode("""
-persons: [
-    {birthday: "1975-05-14"},
-    {birthday: "2021-03-07"}
-]
+    {
+        persons: [
+            {birthday: "1975-05-14"},
+            {birthday: "2021-03-07"}
+        ]
+    }
 """);
 engine.setModel(model);
 ```
@@ -287,15 +293,49 @@ converts it into a ReflectionModelNode. This node is now declared as model data.
 The Additional "resolver" provides value 42 when property "x"
 is requested by an placeholder. "x" is not part of the reflected classes.
 ## Predefines Commands
-TODO
+Underdocx provides multiple predefined placeholders and attributes to enable some basic
+functions.
 ### &#x24;&#x7B;String&#x7D;-Command
-TODO
-#### onNull
-TODO
-#### &#x24;&#x7B;&#x24;x&#x7D;-Command
-TODO
-#### &#x24;&#x7B;&#x40;&#x7D;-Command
-TODO
+The placeholder with keyword String is used to be replaced with text. The text can be taken
+from a variable, model or directly from attribute. Attribute "value" refers 
+to the text value that has to be printed. There are also shotcuts of the command
+as you can see in the example below. The String command
+supports multiple attributes. These attributes can also be used in the shotcut versions.
+
+| Attribute | Type                                                                                                                                                                    | Mandatory                                             | Description                                           |
+|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------|
+| value     | String or Primitive                                                                                                                                                     | yes                                                   | Text to be printed                                    |
+| onNull    | String of "skip", "fallback", "empty", "deletePlaceholderKeepParagraph", "deletePlaceholderDeleteEmptyParagraph", "deletePlaceholderDeleteParagraph", "keepPlaceholder" | no                                                    | Strategy how to deal with missing data                |
+| onEmpty   | String of "skip", "fallback", "empty", "deletePlaceholderKeepParagraph", "deletePlaceholderDeleteEmptyParagraph", "deletePlaceholderDeleteParagraph", "keepPlaceholder" | no                                                    | Strategy how to deal with empty data                  |
+| onError   | String of "skip", "fallback", "empty", "deletePlaceholderKeepParagraph", "deletePlaceholderDeleteEmptyParagraph", "deletePlaceholderDeleteParagraph", "keepPlaceholder" | no                                                    | Strategy how to react on invalid data                 |
+| fallback  | String                                                                                                                                                                  | when "fallback" is used in onEmpty, onNull or onError | text to use when fallback strategy is applied         |
+| markup    | true/false                                                                                                                                                              | no                                                    | text contains markup tags, e.g. <b> for bold          |
+| rescan    | true/false                                                                                                                                                              | no                                                    | text may contain placeholder itself to be interpreted |
+
+
+Here is an example document with placeholder and its expectations when the code below is executed
+
+![StringCommands](images/StringDemo.png)
+
+```java
+public class Main {
+    public static void main(String[] args) throws IOException {
+        OdtContainer doc = new OdtContainer(Main.class.getResourceAsStream("StringCommand.odt"));
+        String modelData = """
+                {
+                   text: "Model",
+                   markupText: "<b>bold</b> <i>italic</i> <u>underline</u> <font size=\\"20\\">large</font>"
+                }
+                """;
+        DefaultODTEngine engine = new DefaultODTEngine(doc);;
+        engine.pushVariable("text", "Variable");
+        engine.setModel(new MapModelNode(modelData));
+        engine.run();
+        doc.createTmpFile("Test", false, null);
+    }
+}
+```
+
 ### &#x24;&#x7B;For&#x7D;-Command
 #### Loops over model, variables or values
 #### Loop of Paragraphs
