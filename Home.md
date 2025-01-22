@@ -290,7 +290,7 @@ is requested by an placeholder. "x" is not part of the reflected classes.
 ### $&#x7B;String&#x7D;-Command
 #### onNull, onEmpty
 #### $&#x7B;$...&#x7D;-Command
-#### $&#x7B;@...&#x7D;-Command
+#### $&#x7B;&#x40;...&#x7D;-Command
 ### $&#x7B;For&#x7D;-Command
 #### Loops over model, variables or values
 #### Loop of Paragraphs
