@@ -1,6 +1,7 @@
 
 # Underdocx User Guide
 ![](images/logo-title.svg)
+
 This Guide will describe what Underdocx exactly is, how this framework can be used in your project,
 how templates can be defined and how custom data can be provided for document generation.
 
@@ -337,10 +338,43 @@ public class Main {
 ```
 
 ### &#x24;&#x7B;For&#x7D;-Command
+Placeholder keyword "For" introduces a loops. There are different loop implementations. You can repeat
+multiple paragraphs, rows of a table or items of a list. 
+Also there are some differences how to receive the iterable data and how to access the current item during
+iteration. Every ${For}-Command must have a corresponding ${EndFor} command to define a repeatable area.
 #### Loops over model, variables or values
-#### Loop of Paragraphs
+Similar to the String command there is a mandatory "value"-Attribute, that addresses
+the list of items to walk though. The attribute may refer a variable, a model node or directly use the
+attribute value. Additionally you can (or maybe have to)
+use the "as" attribute to make the current item accessible by a name. The usage of "as" depends on how
+the attribute "value" is used. 
+
+| Example                                                                  | Description                                                                                                                                                                                                                                                           |  
+|--------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| <nobr>${For value:["A", "B"], $as:"it"}</nobr><br>  ${$it}<br>${EndFor}  | The list is defined directly in the value attribute. During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}                                                                                       |
+| <nobr>${For $value:"list"], $as:"it"}</nobr><br>${$it}<br>${EndFor}      | The list is accessed through variable "list". During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}                                                                                              |
+| <nobr>${For @value:"list"], $as:"it"}</nobr><br>${$it}<br>${EndFor}      | The list is accessed through model property "list". During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}. Also, the current item becomes the current model position aka current model node      |
+| <nobr>${For @value:"list"], @as:"it"}</nobr><br>${@it}<br>${EndFor}      | The list is accessed through model property "list". During iteration, a prefix "it" is registered that represents the current list item. This item is printed out by command ${@it}. Also, the current item becomes the current model position aka current model node |
+| <nobr>${For @value:"list"]}</nobr><br>${@}<br>${EndFor}                  | The list is accessed through model property "list". During iteration the current item becomes the current model position aka current model node. When no "as"-attribute is used, the current model node can be printed with command ${@}                              |
+
 #### Loop of Tablerows
+To repeat table rows, a template-table has to be placed between the ${For}- and
+the ${EndFor}-command. The mandatory attribute "tablerow" defines
+which row index or range of rows shall be repeated. Also the optional attribute "rowgroupsize"
+defines how may of these rows belong to a single list item.
+
+The example below uses the "${push}-Command to define
+a variable "data" that contains a list of person objects.
+The ${For}-command uses this "data"-list to generate a table.
+"tablerowRow:[1,6]" indicates that indices 1 to 6 are
+used for the loops. Attribute "rowgroupsize:3" ensures each item receives 3
+rows of the repeatable rows. 
+As you can see in the example, cells of multiple rows can be merged as long
+they are part of one group. Placeholder ${Counter} prints the current loop iteration
+![TableLoopExample](images/tableLoopGroup.png)
+![TableLoopExample](images/tableLoopGroupResult.png)
 #### Loop of ListItems
+#### ${$index} and &#x24;&#x7B;Counter&#x7D;-Command
 ### &#x24;&#x7B;If&#x7D;-Command
 ### &#x24;&#x7B;Import&#x7D;-Command
 ### &#x24;&#x7B;Export&#x7D;-Command
