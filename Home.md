@@ -349,13 +349,7 @@ attribute value. Additionally you can (or maybe have to)
 use the "as" attribute to make the current item accessible by a name. The usage of "as" depends on how
 the attribute "value" is used. 
 
-| <div style="width:250px">Example</div>                                  | Description                                                                                                                                                                                                                                                           |  
-|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <nobr>${For value:["A", "B"], $as:"it"}</nobr><br>  ${$it}<br>${EndFor} | The list is defined directly in the value attribute. During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}                                                                                       |
-| <nobr>${For $value:"list"], $as:"it"}</nobr><br>${$it}<br>${EndFor}     | The list is accessed through variable "list". During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}                                                                                              |
-| <nobr>${For @value:"list"], $as:"it"}</nobr><br>${$it}<br>${EndFor}     | The list is accessed through model property "list". During iteration, a variable "it" is created that stores the current list item. This item is printed out by command ${$it}. Also, the current item becomes the current model position aka current model node      |
-| <nobr>${For @value:"list"], @as:"it"}</nobr><br>${@it}<br>${EndFor}     | The list is accessed through model property "list". During iteration, a prefix "it" is registered that represents the current list item. This item is printed out by command ${@it}. Also, the current item becomes the current model position aka current model node |
-| <nobr>${For @value:"list"]}</nobr><br>${@}<br>${EndFor}                 | The list is accessed through model property "list". During iteration the current item becomes the current model position aka current model node. When no "as"-attribute is used, the current model node can be printed with command ${@}                              |
+![LoopVariableAccess](images/LoopVariableAccess.png)
 
 #### Loop of Tablerows
 To repeat table rows, a template-table has to be placed between the For- and
