@@ -59,6 +59,20 @@ definition of templates
 
 ![Roles](images/templateengine_roles.png)
 
+### Use Cases
+#### Example Use Case: Reporting
+As describe above, Underdox can be used to create individual software solution where different
+roles can apply data and templates through a WebApp. This App also allows other user to generate
+report-documents that uses applied templates. 
+
+#### Example Use Case: Web Shop
+Underdocx might also be used by software developers to simply generate PDF documents based on templates.
+In this example a WebApp has been implemented.
+The Backend uses predefined templates to let Underdocx generate invoices that can be downloaded by
+the user.
+
+![WebAppExample](images/exampleWebshop.png)
+
 ### Placeholders
 Underdocx uses placeholders to replace them with text or other document components.
 It provides a predefined placeholder syntax and predefined parameterizable placeholders, 
