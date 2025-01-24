@@ -61,22 +61,23 @@ definition of templates
 
 ### Use Cases
 #### Example Use Case: Reporting
-As describe above, Underdocx can be used to create individual software solution where different
-roles can apply data and templates through a WebApp. This App also allows other user to generate
-report-documents that uses applied templates. 
+As describe above, Underdocx can be used to create individual software solutions where different
+roles can apply data and templates through a WebApp. This WebApp may also allow other users to generate
+report-documents after selecting data that shall be visualized. 
 
 #### Example Use Case: Web Shop
 Underdocx might also be used by software developers to simply generate PDF documents based on templates.
-In this example a WebApp has been implemented.
-The Backend uses predefined templates to let Underdocx generate invoices that can be downloaded by
+In this example a WebApp has been implemented. Its Backend uses predefined 
+templates to let Underdocx generate invoice-documents that can be downloaded by
 the user.
 
 ![WebAppExample](images/exampleWebShop.png)
 #### Example Use Case: Translatable Document
 
-Underdocx might be used as a translation tool, taking a docuemt with placeholders
-for translatable text and translation files. Underdocx takes the templace
-document and generate multiple translated variants.
+Underdocx might be used as a translation tool, taking a document with placeholders
+that shall be replaced by translations. Underdocx also takes the translation
+data, provided by translation files, and generates the document in multiple
+translated variants.
 
 
 ![WebAppExample](images/ExampleTranslation.png)
