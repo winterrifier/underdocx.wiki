@@ -167,7 +167,7 @@ a special meaning:
 | <         | selects the parent node             | a.b.c<d    | access to node "d" which is child of "b"                                |
 ## API Introduction
 ### OdtContainer
-OdtContainer instances represent an ODT document which can be modified by
+```OdtContainer``` instances represent an ODT document which can be modified by
 the engine or by user. This class provides multiple constructors to load
 or create documents.
 ```java
@@ -191,13 +191,13 @@ doc.save(tmpFile);
 ```
 ### ModelNode
 All type of values (model and variables) are stored as a tree structure that implement the
-interface ModelNode. You can write your own implementation to provide data to the engine.
+interface ```ModelNode```. You can write your own implementation to provide data to the engine.
 But there are also some predefined implementation you can easily use, such as
-MapModelNode, ModelNodeBuilder and ReflectionModelNode
+```MapModelNode```, ```ModelNodeBuilder``` and ```ReflectionModelNode```
 #### MapModelNode
-Use MapModelNode to manually register values in a map. These values might also
-be maps, lists or single (leaf) values. MapModelNode also allows to convert
-JSON text into ModelNodes. The following example uses a JSON to create a ModelNode
+Use ```MapModelNode``` to manually register values in a map. These values might also
+be maps, lists or single (leaf) values. ```MapModelNode``` also allows to convert
+JSON text into ModelNodes. The following example uses a JSON to create a ```ModelNode```
 that is stored as variable "persons". The resulting document will contain text "Hello Jenny"
 ```java
 ModelNode persons = new MapModelNode("""
@@ -214,7 +214,7 @@ File tmpFile = File.createTempFile("Test_", ".odt");
 doc.save(tmpFile);
 ```
 #### ModelNodeBuilder
-The ModelNodeBuilder provides a fluent API to build up a tree data structure. It helps
+The ```ModelNodeBuilder``` provides a fluent API to build up a tree data structure. It helps
 to construct structures that can not be expressed by JSON, for example structures that
 contains non primitive objects. The next example create a list of persons that contain
 Resource-objects representing images.
@@ -247,11 +247,11 @@ private ModelNode createPersonsData() throws IOException {
     }
  ```
 #### ReflectionModelNode
-ReflectionModelNode provides a convenient way to convert any object 
+```ReflectionModelNode``` provides a convenient way to convert any object 
 dynamically to ModelNode instances. Fields and get methods are
 called by the java reflection API to build up the tree dynamically.
 
-Additionally the definition of "Resolvers" allows to dynamically
+Additionally the definition of ```Resolver``` allows to dynamically
 simulate fields that are not provided by the reflected object. This
 allows injection of additional data to the model node that is not
 provided by its origin object.
@@ -298,7 +298,7 @@ Underdocx provides multiple predefined placeholders and attributes to enable som
 functions.
 ### &#x24;&#x7B;String&#x7D;-Command
 The placeholder with keyword String is used to be replaced with text. The text can be taken
-from a variable, model or directly from attribute. Attribute "value" refers 
+from a variable, model or directly from attribute. Attribute ```value``` refers 
 to the text value that has to be printed. There are also shotcuts of the command
 as you can see in the example below. The String command
 supports multiple attributes. These attributes can also be used in the shotcut versions.
@@ -316,7 +316,7 @@ supports multiple attributes. These attributes can also be used in the shotcut v
 
 Here is an example document with placeholder and its expectations when the code below is executed
 
-![StringCommands](images/StringDemo.png)
+![StringCommands](images/stringDemo.png)
 
 ```java
 public class Main {
@@ -341,33 +341,38 @@ public class Main {
 Placeholder keyword "For" introduces a loops. There are different loop implementations. You can repeat
 multiple paragraphs, rows of a table or items of a list. 
 Also there are some differences how to receive the iterable data and how to access the current item during
-iteration. Every ${For}-Command must have a corresponding ${EndFor} command to define a repeatable area.
+iteration. Every ```${For}```-Command must have a corresponding ```${EndFor}``` command to define a repeatable area.
 #### Loops over model, variables or values
-Similar to the String command there is a mandatory "value"-Attribute, that addresses
+Similar to the String command there is a mandatory ```value```-Attribute, that addresses
 the list of items to walk though. The attribute may refer a variable, a model node or directly use the
 attribute value. Additionally you can (or maybe have to)
-use the "as" attribute to make the current item accessible by a name. The usage of "as" depends on how
-the attribute "value" is used. 
+use the ```as``` attribute to make the current item accessible by a name. The usage of ```as```depends on how
+the attribute ```value``` is used. 
 
 ![LoopVariableAccess](images/LoopVariableAccess.png)
 
 #### Loop of Tablerows
-To repeat table rows, a template-table has to be placed between the For- and
-the EndFor-command. The mandatory attribute "tablerow" defines
-which row index or range of rows shall be repeated. Also the optional attribute "rowgroupsize"
+To repeat table rows, a template-table has to be placed between the ```${For}``` and
+the ```${EndFor}```-command. The mandatory attribute ```tablerow``` defines
+which row index or range of rows shall be repeated. Also the optional attribute ```rowgroupsize```
 defines how may of these rows belong to a single list item.
 
-The example below uses the Push-Command to define
+The example below uses the ```${Push}```-Command to define
 a variable "data" that contains a list of person objects.
-The For-command uses this "data"-list to generate a table.
-"tablerowRow:[1,6]" indicates that indices 1 to 6 are
-used for the loops. Attribute "rowgroupsize:3" ensures each item receives 3
+The ```${For}```-command uses this "data"-list to generate a table.
+```tablerowRow:[1,6]``` indicates that indices 1 to 6 are
+used for the loops. Attribute ```rowgroupsize:3``` ensures each item receives 3
 rows of the repeatable rows. 
 As you can see in the example, cells of multiple rows can be merged as long
-they are part of one group. Placeholder Counter prints the current loop iteration
+they are part of one group. Placeholder ```${Counter}``` prints the current loop iteration
 ![TableLoopExample](images/tableLoopGroup.png)
-![TableLoopExample](images/tableLoopGroupResult.png)
+![TableLoopExampleResult](images/tableLoopGroupResult.png)
 #### Loop of ListItems
+To Loop items of a list use attribute ```listitem``` to define a list item index that
+shall be repeated. The example below uses the ```${Push}```-Command to define
+a variable "data" that contains a list of person objects.
+The ```${For}```-command uses this "data"-list to extends the list.
+![ForList](images/forList.png)
 #### ${$index} and &#x24;&#x7B;Counter&#x7D;-Command
 ### &#x24;&#x7B;If&#x7D;-Command
 ### &#x24;&#x7B;Import&#x7D;-Command
