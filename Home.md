@@ -71,7 +71,7 @@ In this example a WebApp has been implemented.
 The Backend uses predefined templates to let Underdocx generate invoices that can be downloaded by
 the user.
 
-![WebAppExample](images/exampleWebshop.png)
+![WebAppExample](images/exampleWebShop.png)
 
 ### Placeholders
 Underdocx uses placeholders to replace them with text or other document components.
