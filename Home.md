@@ -533,9 +533,52 @@ document that contains the ```${Export}```-command. This this case, both the ```
 ```${ExportTarget}``` placeholders have to use the ```name``` Attribute with 
 an identical string value.
 ### &#x24;&#x7B;Image&#x7D;-Command
+This command is a special placeholder, because it is not a plain textual command. Images placeholder are real
+images that are placed during template creation. An image becomes a placeholder image by adding
+the ```${Image}``` as image name. This textual part of the placeholder is located
+in the "Name" field of the "Options"-tab of the "Properties..."-window of the image, which is selectable
+when you right-click the image.
 
+![ImageProperties](images/ImageContextMenu.png)
+
+![ImageProperties](images/ImageProperties.png)
+
+The textual image command provides following attributes
+
+| Attribute | Required                                       | Description                                                                                                                                                                                                   |
+|-----------|------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| uri       | required if not data or resource has been used | Attribute refers to a String that contains an URI to the image to use                                                                                                                                         |
+| data      | required if not resource or uri has been used  | Attribute refers to a byte-Array that contains the binary data of the image                                                                                                                                   |
+| resource  | required if not data or uri has been used      | Attribute refers to a Resource-object that represents the image                                                                                                                                               |
+| name      | yes                                            | Name of the image file. It must contain the file extension, for example "image.png"                                                                                                                           | 
+| title     | no                                             | Will be the new name of the image after replacement                                                                                                                                                           |
+| keepWidth | yes                                            | when true, replaced image will have same width as this template image and height will be recalculated. When false, replaced image will have same height as this template image and width will be recalculated |
+
+Note that images must contain unique names. Ensure the textual commands are different and
+attribute "title" provides unique names after replacement.
 ### &#x24;&#x7B;Date&#x7D;-Command
+This command simplifies printing dates. It uses the ```value```-attribute to read
+a date string from a variable, model property or from attribute directly. This
+command can also be used to print the current date, in this case don't use the  ```value```-attribute
+
+| Attribute     | Required | Description                                                                                       |
+|---------------|----------|---------------------------------------------------------------------------------------------------|
+| value         | no       | date string. If not set, the current date will be used                                            |                              
+| inputFormat   | no       | expected date-format of the string addressed by attribute "value". Default format is "yyyy-MM-dd" |
+| outputFormat  | no       | preferred date format to display after replacement. Default format is "yyyy-MM-dd"                |
+
+Examples:
+```
+${Date}                                              // prints the current date, e.g. 2025-01-25
+${Date outputFormat:"dd.MM.yyyy"}                    // prints the current date, e.g. 25.01.2025
+${Date value:"2024-12-24"}                           // prints 2024-12-24
+${Date value:"2024-12-24" outputFormat:"dd.MM.yyyy"} // prints 24.12.2024
+${Date value:"24.12.2024" inputFormat:"dd.MM.yyyy"}  // prints 2024-12-24
+${Date $value:"date"}                                // prints the date stored in variable "date"
+```
 ### &#x24;&#x7B;PageStyle&#x7D;-Command
+
+
 ### &#x24;&#x7B;Model&#x7D;-Command
 ### &#x24;&#x7B;Push&#x7D;-Command
 ## Custom Extensions
