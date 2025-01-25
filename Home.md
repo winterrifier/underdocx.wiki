@@ -156,23 +156,23 @@ model nodes are always relatively to the engines current model tree position.
 The usage of models is optional, you might also use variables.
 This example shows how to register a model and how to address a node:
 ```
-Example: ${Date @value:"persons[1].birthday"}
+Example: ${Date @value:"persons[1].birthday" outputFormat:"dd.MM.yyyy"}
 ```
 and this code snipped:
 ```java
 ModelNode model = new MapModelNode("""
-    {
-        persons: [
-            {birthday: "1975-05-14"},
-            {birthday: "2021-03-07"}
-        ]
-    }
-""");
+            {
+                persons: [
+                    {birthday: "1975-05-14"},
+                    {birthday: "2021-03-07"}
+                ]
+            }
+        """);
 engine.setModel(model);
 ```
 will always generate a document with content:
 ```
-Example: 2021-03-07
+Example: 07.03.2021
 ```
 In this example,
 the model is defined by using the JSON syntax, which is converted to a data-tree using the MapModelNode-class.
@@ -194,9 +194,13 @@ a special meaning:
 the engine or by user. This class provides multiple constructors to load
 or create documents.
 ```java
-new OdtContainer(); // creates an empty document
-new OdtContainer("Hello World\nHow are you?"); // creates a document with two paragraphs "Hello World" and "How are you?"
-new OdtContainer(new File("file.odt")); // loads an ODT file
+public class Main {
+    public static void main(String[] args) throws IOException {
+        new OdtContainer(); // creates an empty document
+        new OdtContainer("Hello World\nHow are you?"); // creates a document with two paragraphs "Hello World" and "How are you?"
+        new OdtContainer(new File("file.odt")); // loads an ODT file
+    }
+}
 ```
 ### DefaultODTEngine
 This is the main class to process a document, exchange its placeholder and to
@@ -205,13 +209,29 @@ example registers variable "name" at the engine and
 processes a text document containing a single placeholder. A file is created
 that contains text "Hello World"
 ```java
-OdtContainer doc = new OdtContainer("Hello ${$name}");
-DefaultODTEngine engine = new DefaultODTEngine(doc);
-engine.pushVariable("name", "World");
-engine.run();
-File tmpFile = File.createTempFile("Test_", ".odt");
-doc.save(tmpFile);
+public class Main {
+    public static void main(String[] args) throws IOException {
+        OdtContainer doc = new OdtContainer("Hello ${$name}");
+        DefaultODTEngine engine = new DefaultODTEngine(doc);
+        engine.pushVariable("name", "World");
+        engine.run();
+        File tmpFile = File.createTempFile("Test_", ".odt");
+        doc.save(tmpFile);
+    }
+}
 ```
+### Resource
+```Resource``` in an interface that represents data that can be loaded. This interface is important
+for command like ```${Import}```, ```${Export}``` and ```${Image}``` that load images or other
+documents to include them into the template. There are default implementation to convert URLs,
+Files or binary data into ```Resource```-instances
+```
+Resource resource = new Resouce.FileResource(File file);   // Creates a Resource instance based on a file
+Resource resource = new Resouce.DataResource(byte[] data); // Creates a Resource instance based on binary data
+Resource resource = new Resouce.UriResource(String uri);   // Creates a Resource instance based on an URI/URL
+Resource resource = new Resouce.UriResource(URI uri);      // Creates a Resource instance based on an URI/URL
+```
+
 ### ModelNode
 All type of values (model and variables) are stored as a tree structure that implement the
 interface ```ModelNode```. You can write your own implementation to provide data to the engine.
@@ -223,24 +243,28 @@ be maps, lists or single (leaf) values. ```MapModelNode``` also allows to conver
 JSON text into ModelNodes. The following example uses a JSON to create a ```ModelNode```
 that is stored as variable "persons". The resulting document will contain text "Hello Jenny"
 ```java
-ModelNode persons = new MapModelNode("""
-        persons: [
-            {name: "Hans"},
-            {name: "Jenny"}
-        ]
-        """);
-OdtContainer doc = new OdtContainer("Hello ${$persons[1].name}");
-DefaultODTEngine engine = new DefaultODTEngine(doc);
-engine.pushVariable("persons", persons);
-engine.run();
-File tmpFile = File.createTempFile("Test_", ".odt");
-doc.save(tmpFile);
+public class Main {
+    public static void main(String[] args) throws IOException {
+        ModelNode persons = new MapModelNode("""
+                persons: [
+                    {name: "Hans"},
+                    {name: "Jenny"}
+                ]
+                """);
+        OdtContainer doc = new OdtContainer("Hello ${$persons[1].name}");
+        DefaultODTEngine engine = new DefaultODTEngine(doc);
+        engine.pushVariable("persons", persons);
+        engine.run();
+        File tmpFile = File.createTempFile("Test_", ".odt");
+        doc.save(tmpFile);
+    }
+}
 ```
 #### ModelNodeBuilder
 The ```ModelNodeBuilder``` provides a fluent API to build up a tree data structure. It helps
 to construct structures that can not be expressed by JSON, for example structures that
 contains non primitive objects. The next example create a list of persons that contain
-Resource-objects representing images.
+```Resource```-objects representing images.
 ```java
 private ModelNode createPersonsData() throws IOException {
   ModelNode data = ModelBuilder
@@ -251,7 +275,7 @@ private ModelNode createPersonsData() throws IOException {
                 .add("birthDate", "1975-02-01")
                 .add("imageTitle", "Hans")
                 .add("imageName", "hans.png")
-                .addObj("imageResource", readResource("image1.png"))
+                .addObj("imageResource", new Resource.FileResource(new File("image1.png")))
               .end()
 
               .beginMap()
@@ -260,7 +284,7 @@ private ModelNode createPersonsData() throws IOException {
                 .add("birthDate", "2009-05-03")
                 .add("imageTitle", "Helene")
                 .add("imageName", "helene.png")
-                .addObj("imageResource", readResource("image2.png"))
+                .addObj("imageResource", new Resource.FileResource(new File("image2.png")))
               .end()
 
             .end()
@@ -316,6 +340,7 @@ The call of ```engine.setModel(new TestClassA())``` creates an instance of TestC
 converts it into a ReflectionModelNode. This node is now declared as model data.
 The Additional "resolver" provides value 42 when property "x"
 is requested by an placeholder. "x" is not part of the reflected classes.
+
 ## Predefines Commands
 Underdocx provides multiple predefined placeholders and attributes to enable some basic
 functions.
@@ -397,10 +422,118 @@ a variable "data" that contains a list of person objects.
 The ```${For}```-command uses this "data"-list to extends the list.
 ![ForList](images/forList.png)
 #### ${$index} and &#x24;&#x7B;Counter&#x7D;-Command
+Within loops, the current item index will be stores in Variable ```$index```. The
+first item will be associated with index 0. Because humans are use to count
+beginning with 1, the Command ```${Counter}``` prints out the index increased by one.
 ### &#x24;&#x7B;If&#x7D;-Command
+The ```${If}```-command is used to hide or show parts of the document. To define
+the visible area each ```${If}```-command requires a corresponding  ```${EndIf}```-command.
+The visibility decision is made by the first attribute, which is a simple or complex condition
+that depends on variables or model values.
+A condition is a hierarchical structure of one or multiple condition elements.
+The next example shows the syntax of these condition elements:
+```
+$v:true           // condition is true only when variable "v" contains value true
+$v:false          // condition is false only when variable "v" contains value true
+$v:"x"            // condition is true only when variable "v" contains string "x"
+$v:"42            // condition is true only when variable "v" contains integer 42
+$v:null           // condition is true only when variable "v" is null or does not exist
+$v:[]             // condition is true only when variable "v" is an empty list
+
+not:{ ... }       // condition is true when condition element within { } is false, otherwise true
+and:[ ... ]       // condition is only true when all comma separated condition elements within [ ] are true, otherwise false
+or:[ ... ]        // condition is only true when at least one of the comma separated condition elements within [ ] is true, otherwise false
+```
+
+The next example box shows multiple if statements. The ```${Push}```-command is
+used to define some example variables the if conditions will rely on. 
+All "HIDDEN" texts will be invisible when Underdocx would interpret the following statements:
+```
+${Push key:"testString", value:"Test"
+${Push key:"testTrue", value:true}
+
+${If $testString:"Test"} VISIBLE ${EndIf}
+${If $testString:"xyz"} HIDDEN ${EndIf}
+${If $testTrue:true} VISIBLE ${EndIf}
+${If $testTrue:false} HIDDEN ${EndIf}
+${If not:{$testTrue:false}} VISIBLE ${EndIf}
+
+${If and:[{$testString:"Test"},{$testTrue:true}]}
+ VISIBLE
+${EndIf}
+
+${If and:[{$testString:"Test"},{not:{$testTrue:true}}]}
+ HIDDEN
+${EndIf}
+
+${If or:[{$testString:"Test"},{$testTrue:false}]}
+ VISIBLE
+${EndIf}
+
+${If or:[{$testString:"x"},{$testTrue:false}]}
+ HIDDEN
+${EndIf}
+```
+
 ### &#x24;&#x7B;Import&#x7D;-Command
+This command enables
+creation of reusable document-components that
+are imported into the main document. Imported document are usual
+document that also may contain placeholders that will be interpreted after
+the document has been imported. Note that only the main content of a component
+will be imported, footer or headers fill be ignored. ```$Import``` offers
+three different attributes to address a document that shall be imported:
+
+| Attribute | Description                                                                    |
+|-----------|--------------------------------------------------------------------------------|
+| uri       | Attribute refers to a String that contains an URI to the the document          |
+| data      | Attribute refers to a byte-Array that contains the binary data of the document |
+| resource  | Attribute refers to a Resource-object that represents the document             |
+
+This example code create a document with different Import-Placeholders. All of them will be replaced
+by the content of the same document:
+```java
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String content = """
+                ${Import uri:"file:///home/User/doc1.odt"}
+                ${Import $data:"data"}
+                ${Import $resource:"resource"}
+                """;
+        OdtContainer doc = new OdtContainer(content);
+        DefaultODTEngine engine = new DefaultODTEngine(doc);
+        byte[] data = Files.readAllBytes(Paths.get(new File("/home/User/doc1.odt")));
+        engine.pushLeafVariable("data", data);
+        Resource resource = new Resource.FileResource(new File("/home/User/doc1.odt"));
+        engine.pushLeafVariable("resource", resource);
+        engine.run();
+        doc.createTmpFile("Test", false, null);
+        doc.save(tmpFile);
+    }
+}
+```
+
 ### &#x24;&#x7B;Export&#x7D;-Command
+The ```${Export}```-command is quite similar the ```${Import}```-command, but it
+addresses a master-document that shall import the current document. That means
+the footer and header of the master document will be visible in the final document.
+When Attribute ```name``` and placeholder ```${ExportTarget}``` are not used,
+the content of the current document will be appended to the master document.
+
+| Attribute  | Description                                                                                     |
+|------------|-------------------------------------------------------------------------------------------------|
+| uri        | Attribute refers to a String that contains an URI to the the document                           |
+| data       | Attribute refers to a byte-Array that contains the binary data of the document                  |
+| resource   | Attribute refers to a Resource-object that represents the document                              |
+| name       | Name of the ${ExportTarget} placeholder in the master document that shall receive this document | 
+
+#### &#x24;&#x7B;ExportTarget&#x7D;-Command
+The master document may contain a ```${ExportTarget}```-placeholders that shall receive the content of the current
+document that contains the ```${Export}```-command. This this case, both the ```${Export}``` and
+```${ExportTarget}``` placeholders have to use the ```name``` Attribute with 
+an identical string value.
 ### &#x24;&#x7B;Image&#x7D;-Command
+
 ### &#x24;&#x7B;Date&#x7D;-Command
 ### &#x24;&#x7B;PageStyle&#x7D;-Command
 ### &#x24;&#x7B;Model&#x7D;-Command
