@@ -577,10 +577,61 @@ ${Date value:"24.12.2024" inputFormat:"dd.MM.yyyy"}  // prints 2024-12-24
 ${Date $value:"date"}                                // prints the date stored in variable "date"
 ```
 ### &#x24;&#x7B;PageStyle&#x7D;-Command
+PageBreaks, Page-Orientation-Changes and new page numbers can be forced with
+the ```${PageStyle}```-command. To understand this command it is important to understand how
+ODT handles pages breaks with page style changes. First of all there are to types of page break
+- "Before": The page break will be inserted before this paragraph/placeholder begins (default)
+- "After" The page break will be inserted after this paragraph (not recommended)
 
+Only page breaks of type "Before" can define/change the page style to use for the next page.
+And only page breaks with explicit page style can change the page number. You can try it
+in Libre Office Write by manually editing the page break: 
+
+![](images/PageBreakWithPageStyle.png)
+
+All available page style  can be shown or edited in the styles view (Press F11 and select button "Page Styles").
+Here you can also add custom page styles with different header and footers.
+
+![](images/MyPageStyle.png)
+
+The ```${PageStyle}```-command acts like this LibreOffice Writer component:
+
+![](images/PageBreakWithPageStyleZoom.png)
+
+Therefore you can use these attributes:
+
+| Attribute       | Values     | Description                                                                                     |
+|-----------------|------------|-------------------------------------------------------------------------------------------------|
+| pageBreakAfter  | true/false | if true, a page break is inserted after this paragraph                                          |
+| pageBreakBefore | true/false | if true, a page break is inserted before this paragraph (recommended)                           |
+| masterPage      | String     | only allowed when pageBreakBefore is true, sets the new page style for the page after the break |
+| pageNumber      | Integer    | only allowed when masterPage is set, reset the page number for the page after the break         |
+
+When the ```${PageStyle}```-command is used in a document that will be exported 
+to a master document by the ```${Export}```-command, ensure attribute ```masterPage``` uses
+a style name that is defined in the master document.
+
+### &#x24;&#x7B;Push&#x7D;-Command / &#x24;&#x7B;Pop&#x7D;-Command
+
+The ```${Push}```-command allows definition of variables within the document. It
+can also be used to copy a variables or model nodes. Technically spoken all new variables
+are pushed onto a stack, that means the previous variable value will not be
+overwritten but becomes hidden by the new one. The ```${Pop}```-command removes
+a variable value from the stack and makes the previous value visible again.
+Underdocx uses this stack to ensure the ```$index``` always represent
+the current index in the current loop, even when loops are nested.
+
+The ```${Push}```-command provides two mandatory attributes
+
+| Attribute | Description                                                                                   |
+|-----------|-----------------------------------------------------------------------------------------------|
+| key       | Name of the variable. You can access an other variable or model node to read out the name     |
+| value     | Variable value to store. You can access an other variable or model node to read out the value |
+
+The ```${Pop}```-command only support the attribute ```key``` to address the variable that shall be removed
+from the stack.
 
 ### &#x24;&#x7B;Model&#x7D;-Command
-### &#x24;&#x7B;Push&#x7D;-Command
 ## Custom Extensions
 ### Custom Placeholders
 ### Custom Handlers
