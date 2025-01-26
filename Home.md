@@ -726,6 +726,19 @@ public class AddExample {
 }
 ```
 ### Custom Syntax
+To define custom placeholders with custom syntax, you have to implements
+the ```PlaceholdersProvider``` and it's ```PlaceholderProvider.Factory``` interfaces.
+There are some base classes you can reuse as done in the example below, for example
+the ```RegexExtractor``` that find text sequences in the document by 
+regular expression, the ```TextualPlaceholderToolkit``` that simplifies
+placeholder node handling, and the  ```AbstractTextualPlaceholdersProvider``` that
+uses these helpers to create the ```PlaceholdersProvider```.
+
+The example below also defines a custom ```UpperCaseCommandHandler``` that accepts placeholders
+provided by the custom ```MyPlaceholdersProvider```, which provides all word beginning with
+```<``` and ending with ```>```. The ```UpperCaseCommandHandler``` replaces the
+placeholder by its uppercase content. All in all the example creates a document
+that intially contains text ```Hello <name>```, which will be replaced to ```Hello NAME```.
 
 ```java
 public class CustomPlaceholderExample {
