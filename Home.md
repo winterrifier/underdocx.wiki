@@ -632,9 +632,159 @@ The ```${Pop}```-command only support the attribute ```key``` to address the var
 from the stack.
 
 ### &#x24;&#x7B;Model&#x7D;-Command
+This command is used to test the current model position / current model node. It is internally used by
+Underdocx to realize For-Loop by copying the content of the loop multiple times and setting the model 
+position before and after every repeat. 
+
+In case you want to change the model position the ```${Model}``` command provides these attributes:
+
+| Attribute                  | Description                                                                           |
+|----------------------------|---------------------------------------------------------------------------------------|
+| interpret                  | set the model position according to the model path relativly to the current position. |
+| value                      | set the model position according to the absolute model path                           |
+| activeModelPathPrefix      | registers a prefix that has to be used in model paths (see @as in for-loops)          |
+
 ## Custom Extensions
-### Custom Placeholders
+Underdocx has been designed of extendability. You can change the syntax of placeholders and add custom placeholders
+and functionalities in different ways.  
+### Custom Placeholders 
+A simple way to add custom placeholders is to add a new "key"-String as command that
+will be replaceplaced by an other more complex command. This allows hiding complexity
+behind simple alias placeholder names. 
+
+The Engine provides method ```registerStringReplacement``` to register such replacements.
+All replacements will be performed in the document when the engine detects the first alias placeholder
+
+The following example creates a "begin"- and "end"-command that will be replaced by
+an predefined complex ```${For}``` and  ```${EndFor}``` command.
+
+```java
+String documentStr = """
+        "${Begin}                
+        "${$index} ${$element} 
+        "${End}    
+        """;
+OdtContainer doc = new OdtContainer(documentStr);
+DefaultODTEngine engine = new DefaultODTEngine(doc);
+engine.registerStringReplacement("Begin", "${For value:[\"A\", \"B\", \"C\"], $as:\"element\"} ");
+engine.registerStringReplacement("End", "${EndFor}");
+engine.run();
+```
 ### Custom Handlers
+CommandHandlers can be written and registered at the Engine. They receive detected placeholders 
+and an API to modify the document DOM if they "feal resonsible" for the provided placeholder. Usualy these
+CommandHandlers read out the attributes of the placeholder and pass the collected information to a Modifier that
+is responsible to manipulate the document DOM. 
+#### Example: Custom &#x24;&#x7B;Add&#x7D;-Command
+The next example defines a custom CommandHandler hat adds to attribute ```a``` and ```b``` and
+stores the sum in the new variables defined by attribute ```target```.
+The ```AddCommandHandler``` extends class ```AbstractTextualCommandHandler``` and creates
+```ExtendedDataPicker``` instances that read out the attributes of the placeholder.
+The result is stored in the variable stack using the provided ```ModelAccess``` instance.
+The placeholder itself will be deleted using the ```DeletePlaceholderModifier``` that
+receives the DOM-Node that represent the handled placeholder.
+This ```AddCommandHandler``` is registered at the engine by calling the
+```registerParametersCommandHandler``` method.
+
+This example creates a document that initially contains the ```${Add}``` -command to add two values (2+3). After
+execution the document will just contain the calculated sum (5).
+```java
+public class AddExample {
+
+    private static class AddCommandHandler extends AbstractTextualCommandHandler<OdtContainer, OdfTextDocument> {
+        protected AddCommandHandler() {
+            super(new Regex("Add"));
+        }
+
+        @Override
+        protected CommandHandlerResult tryExecuteTextualCommand() {
+            DataPickerResult<Integer> aValue = new IntegerDataPicker().asPredefined("a").pickData(modelAccess, placeholderData.getJson());
+            DataPickerResult<Integer> bValue = new IntegerDataPicker().asPredefined("b").pickData(modelAccess, placeholderData.getJson());
+            DataPickerResult<String> target = new StringConvertDataPicker().asPredefined("target").pickData(modelAccess, placeholderData.getJson());
+            if (!(aValue.isResolvedNotNull() && bValue.isResolvedNotNull() && target.isResolvedNotNull()))
+                return CommandHandlerResult.IGNORED;
+            int result = aValue.value + bValue.value;
+            modelAccess.pushVariable(target.value, new LeafModelNode<>(result));
+            DeletePlaceholderModifier.modify(selection.getNode());
+            return CommandHandlerResult.EXECUTED;
+        }
+    }
+    
+    public static void main(String[] args) throws IOException {
+        String content = """
+                ${Add a:2, b:3, target:"sum"}
+                ${$sum}
+                """;
+        OdtContainer doc = new OdtContainer(content);
+        DefaultODTEngine engine = new DefaultODTEngine(doc);
+        engine.registerParametersCommandHandler(new AddCommandHandler());
+        engine.run();
+        File tmpFile = File.createTempFile("Test_", ".odt");
+        doc.save(tmpFile);
+        System.out.println("Document created: %s".formatted(tmpFile));
+    }
+}
+```
+### Custom Syntax
+
+```java
+public class CustomPlaceholderExample {
+
+    private static class MyPlaceholdersProvider extends AbstractTextualPlaceholdersProvider<OdtContainer, String, OdfTextDocument> {
+
+        private static final Regex regex = new Regex("\\<\\w+\\>");
+        private static final EncapsulatedNodesExtractor defaultExtractor = new RegexExtractor(regex, OdfTextNodeInterpreter.INSTANCE);
+        private static final Codec<String> codec = new Codec<>() {
+            @Override
+            public String parse(String string) {
+                if (string.startsWith("<") && string.endsWith(">"))
+                    return string.substring(1, string.length() - 1);
+                throw new RuntimeException("parse error");
+            }
+
+            @Override
+            public String getTextContent(String data) {
+                return "<" + data + ">";
+            }
+        };
+
+        public MyPlaceholdersProvider(OdtContainer doc) {
+            super(doc, new TextualPlaceholderToolkit<>(defaultExtractor, codec));
+        }
+
+        public static class MyPlaceholderProviderFactory implements PlaceholdersProvider.Factory<OdtContainer, String, OdfTextDocument> {
+
+            @Override
+            public MyPlaceholdersProvider createProvider(OdtContainer doc) {
+                return new MyPlaceholdersProvider(doc);
+            }
+        }
+    }
+
+    private static class UpperCaseCommandHandler implements CommandHandler<OdtContainer, String, OdfTextDocument> {
+
+        @Override
+        public CommandHandlerResult tryExecuteCommand(Selection<OdtContainer, String, OdfTextDocument> selection) {
+            selection.getPlaceholderToolkit().ifPresent(toolkit -> {
+                Node placeholderNode = selection.getNode();
+                String word = toolkit.parsePlaceholder(placeholderNode);
+                toolkit.replacePlaceholderWithText(placeholderNode, word.toUpperCase());
+            });
+            return CommandHandlerResult.EXECUTED;
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        String content = "Hello <name>";
+        OdtContainer doc = new OdtContainer(content);
+        DefaultODTEngine engine = new DefaultODTEngine(doc);
+        engine.registerCommandHandler(new MyPlaceholdersProvider.MyPlaceholderProviderFactory(), new UpperCaseCommandHandler());
+        engine.run();
+        File tmpFile = File.createTempFile("Test_", ".odt");
+        doc.save(tmpFile); // Expectation: Document containing "Hello NAME"
+    }
+}
+```
 ## PDF generation
 
 
