@@ -644,20 +644,32 @@ In case you want to change the model position the ```${Model}``` command provide
 | value                      | set the model position according to the absolute model path                           |
 | activeModelPathPrefix      | registers a prefix that has to be used in model paths (see @as in for-loops)          |
 
+## PDF generation
+Class ```OdfContainer``` which is a superclass of ```OdtContainer``` provides method
+```writePDF(OutputStream os)``` so save the document as PDF.
+
+Underdocx can use an existing installation of LibreOffice to convert a document into PDF.
+Ensure environment variable ```LIBREOFFICE``` contains the path of the libre office installation,
+for example "C:/Program Files/LibreOffice/program/soffice.exe" on windows. 
+
 ## Custom Extensions
-Underdocx has been designed of extendability. You can change the syntax of placeholders and add custom placeholders
+Underdocx has been designed of extendability.
+You can change the syntax of placeholders and add custom placeholders
 and functionalities in different ways.  
 ### Custom Placeholders 
-A simple way to add custom placeholders is to add a new "key"-String as command that
-will be replaceplaced by an other more complex command. This allows hiding complexity
-behind simple alias placeholder names. 
+A simple way to add custom placeholders is to add a new custom "key" as command that
+will be replaced by an other more complex command. This allows you to hide complexity
+behind simple placeholders. For example, you can import an other sub document
+using the ```${Import}``` command and hide the functionality bind the custom command
+```${ReportTable}```
 
-The Engine provides method ```registerStringReplacement``` to register such replacements.
-All replacements will be performed in the document when the engine detects the first alias placeholder
+The engine provides method ```registerStringReplacement``` to register such replacements.
+Note: All replacements will be performed in the document when the engine detects
+the first alias placeholder.
 
-The following example creates a "begin"- and "end"-command that will be replaced by
-an predefined complex ```${For}``` and  ```${EndFor}``` command.
-
+The following example creates a custom  ```${Begin}```- and ```${End}```-command
+that will be replaced by
+an predefined more complex ```${For}``` and  ```${EndFor}``` command. 
 ```java
 String documentStr = """
         "${Begin}                
@@ -671,19 +683,19 @@ engine.registerStringReplacement("End", "${EndFor}");
 engine.run();
 ```
 ### Custom Handlers
-CommandHandlers can be written and registered at the Engine. They receive detected placeholders 
+CommandHandlers can be written and registered at the engine. They receive detected placeholders 
 and an API to modify the document DOM if they "feal resonsible" for the provided placeholder. Usualy these
-CommandHandlers read out the attributes of the placeholder and pass the collected information to a Modifier that
-is responsible to manipulate the document DOM. 
+CommandHandlers read out the attributes of the placeholder and pass the collected information to a 
+so called Modifier that is responsible to manipulate the internal document DOM. 
 #### Example: Custom &#x24;&#x7B;Add&#x7D;-Command
-The next example defines a custom CommandHandler hat adds to attribute ```a``` and ```b``` and
-stores the sum in the new variables defined by attribute ```target```.
-The ```AddCommandHandler``` extends class ```AbstractTextualCommandHandler``` and creates
+The next example defines a custom CommandHandler hat adds two attribute ```a``` and ```b``` and
+stores the sum in a variable defined by attribute ```target```.
+The ```AddCommandHandler``` extends class ```AbstractTextualCommandHandler``` and uses
 ```ExtendedDataPicker``` instances that read out the attributes of the placeholder.
-The result is stored in the variable stack using the provided ```ModelAccess``` instance.
-The placeholder itself will be deleted using the ```DeletePlaceholderModifier``` that
+The result is stored in the variable stack with help of the provided ```ModelAccess``` instance.
+The ```${Add}``` placeholder itself will be deleted by the ```DeletePlaceholderModifier``` that
 receives the DOM-Node that represent the handled placeholder.
-This ```AddCommandHandler``` is registered at the engine by calling the
+The ```AddCommandHandler``` is registered at the engine by calling the
 ```registerParametersCommandHandler``` method.
 
 This example creates a document that initially contains the ```${Add}``` -command to add two values (2+3). After
@@ -728,17 +740,19 @@ public class AddExample {
 ### Custom Syntax
 To define custom placeholders with custom syntax, you have to implements
 the ```PlaceholdersProvider``` and it's ```PlaceholderProvider.Factory``` interfaces.
-There are some base classes you can reuse as done in the example below, for example
-the ```RegexExtractor``` that find text sequences in the document by 
-regular expression, the ```TextualPlaceholderToolkit``` that simplifies
-placeholder node handling, and the  ```AbstractTextualPlaceholdersProvider``` that
+There are some base classes you can reuse as done in the example below. For example
+the ```RegexExtractor``` finds text sequences in the document by passing a 
+regular expression, the ```TextualPlaceholderToolkit``` simplifies
+placeholder node handling, and the  ```AbstractTextualPlaceholdersProvider```
 uses these helpers to create the ```PlaceholdersProvider```.
 
 The example below also defines a custom ```UpperCaseCommandHandler``` that accepts placeholders
-provided by the custom ```MyPlaceholdersProvider```, which provides all word beginning with
-```<``` and ending with ```>```. The ```UpperCaseCommandHandler``` replaces the
-placeholder by its uppercase content. All in all the example creates a document
-that intially contains text ```Hello <name>```, which will be replaced to ```Hello NAME```.
+provided by the custom ```MyPlaceholdersProvider```. It provides all word beginning with
+```<``` and ending with ```>```. The ```UpperCaseCommandHandler``` takes the placeholder playload, 
+converts it in uppercase, and replaces the placeholder with the converted text.
+
+The main method of theexample creates a document
+that initially contains text ```Hello <name>```, which will modified to ```Hello NAME```.
 
 ```java
 public class CustomPlaceholderExample {
@@ -798,7 +812,6 @@ public class CustomPlaceholderExample {
     }
 }
 ```
-## PDF generation
 
 
 
